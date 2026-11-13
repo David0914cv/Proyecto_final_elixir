@@ -5,7 +5,11 @@ defmodule Emergencia.Zona do
             nombre: nil,
             nivel_afectacion: :bajo,
             cantidad_afectados: 0,
-            sectores: []
+            sectores: [],
+            necesidades: [],
+            recursos: [],
+            albergues: [],
+            reportes: []
 
   def niveles_validos do
     [:critico, :alto, :medio, :bajo]
@@ -35,7 +39,11 @@ defmodule Emergencia.Zona do
           nombre: nombre,
           nivel_afectacion: nivel_afectacion,
           cantidad_afectados: cantidad_afectados,
-          sectores: []
+          sectores: [],
+          necesidades: [],
+          recursos: [],
+          albergues: [],
+          reportes: []
         }
 
         {:ok, zona}
@@ -158,5 +166,49 @@ defmodule Emergencia.Zona do
 
   defp contar_lista_puntos([_punto | resto]) do
     1 + contar_lista_puntos(resto)
+  end
+
+  def asociar_necesidad(zona, id) do
+    {:ok, %{zona | necesidades: agregar_unico(zona.necesidades, id)}}
+  end
+
+  def asociar_recurso(zona, id) do
+    {:ok, %{zona | recursos: agregar_unico(zona.recursos, id)}}
+  end
+
+  def asociar_albergue(zona, id) do
+    {:ok, %{zona | albergues: agregar_unico(zona.albergues, id)}}
+  end
+
+  def asociar_reporte(zona, id) do
+    {:ok, %{zona | reportes: agregar_unico(zona.reportes, id)}}
+  end
+
+  def estadisticas(zona) do
+    %{
+      afectados: zona.cantidad_afectados,
+      sectores: contar_sectores(zona.sectores),
+      puntos_atencion: contar_puntos(zona),
+      necesidades: length(zona.necesidades),
+      recursos: length(zona.recursos),
+      albergues: length(zona.albergues),
+      reportes: length(zona.reportes)
+    }
+  end
+
+  defp agregar_unico(lista, elemento) do
+    if elemento in lista do
+      lista
+    else
+      lista ++ [elemento]
+    end
+  end
+
+  defp contar_sectores([]) do
+    0
+  end
+
+  defp contar_sectores([_sector | resto]) do
+    1 + contar_sectores(resto)
   end
 end

@@ -1,11 +1,13 @@
 defmodule Emergencia.Usuario do
   @moduledoc "Datos básicos de usuario y validaciones sencillas."
+
   defstruct username: nil,
             contrasena: nil,
             nombre: nil,
             rol: :ciudadano,
             zona: nil,
-            conectado: false
+            conectado: false,
+            actividad: []
 
   def roles_validos do
     [:ciudadano, :voluntario, :coordinador, :administrador]
@@ -39,10 +41,43 @@ defmodule Emergencia.Usuario do
           nombre: nombre,
           rol: rol,
           zona: zona,
-          conectado: false
+          conectado: false,
+          actividad: []
         }
 
         {:ok, usuario}
     end
+  end
+
+  def puede_realizar?(%Emergencia.Usuario{rol: :administrador}, _accion) do
+    true
+  end
+
+  def puede_realizar?(%Emergencia.Usuario{rol: :coordinador}, accion) do
+    accion in [
+      :consultar_zonas,
+      :gestionar_zonas,
+      :gestionar_necesidades,
+      :gestionar_recursos,
+      :gestionar_albergues
+    ]
+  end
+
+  def puede_realizar?(%Emergencia.Usuario{rol: :voluntario}, accion) do
+    accion in [
+      :consultar_zonas,
+      :reportar_necesidad,
+      :reportar_persona,
+      :reportar_mascota
+    ]
+  end
+
+  def puede_realizar?(%Emergencia.Usuario{rol: :ciudadano}, accion) do
+    accion in [
+      :consultar_zonas,
+      :reportar_necesidad,
+      :reportar_persona,
+      :reportar_mascota
+    ]
   end
 end

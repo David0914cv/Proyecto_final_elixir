@@ -164,4 +164,79 @@ defmodule Emergencia.ZonaServer do
         {:reply, {:ok, cantidad}, zonas}
     end
   end
+
+  @impl true
+  def handle_call(
+        {:asociar, codigo, tipo, id},
+        _from,
+        zonas
+      ) do
+    case Map.get(zonas, codigo) do
+      nil ->
+        {:reply, {:error, :zona_no_encontrada}, zonas}
+
+      zona ->
+        {:ok, zona_actualizada} =
+          case tipo do
+            :necesidad ->
+              Emergencia.Zona.asociar_necesidad(zona, id)
+
+            :recurso ->
+              Emergencia.Zona.asociar_recurso(zona, id)
+
+            :albergue ->
+              Emergencia.Zona.asociar_albergue(zona, id)
+
+            :reporte ->
+              Emergencia.Zona.asociar_reporte(zona, id)
+          end
+
+        nuevas_zonas =
+          Map.put(
+            zonas,
+            codigo,
+            zona_actualizada
+          )
+
+        {:reply, {:ok, zona_actualizada}, nuevas_zonas}
+    end
+  end
+
+  @impl true
+  def handle_call(
+        {:estadisticas, codigo},
+        _from,
+        zonas
+      ) do
+    case Map.get(zonas, codigo) do
+      nil ->
+        {:reply, {:error, :zona_no_encontrada}, zonas}
+
+      zona ->
+        estadisticas =
+          Emergencia.Zona.estadisticas(zona)
+
+        {:reply, {:ok, estadisticas}, zonas}
+    end
+  end
+
+  def asociar_necesidad(codigo, id) do
+    GenServer.call(__MODULE__, {:asociar, codigo, :necesidad, id})
+  end
+
+  def asociar_recurso(codigo, id) do
+    GenServer.call(__MODULE__, {:asociar, codigo, :recurso, id})
+  end
+
+  def asociar_albergue(codigo, id) do
+    GenServer.call(__MODULE__, {:asociar, codigo, :albergue, id})
+  end
+
+  def asociar_reporte(codigo, id) do
+    GenServer.call(__MODULE__, {:asociar, codigo, :reporte, id})
+  end
+
+  def estadisticas(codigo) do
+    GenServer.call(__MODULE__, {:estadisticas, codigo})
+  end
 end
