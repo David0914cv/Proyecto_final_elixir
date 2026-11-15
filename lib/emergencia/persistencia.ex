@@ -1,4 +1,3 @@
-
 defmodule Emergencia.Persistencia do
   @moduledoc """
   Módulo compartido para guardar y recuperar información

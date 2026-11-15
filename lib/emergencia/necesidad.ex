@@ -7,44 +7,44 @@ defmodule Emergencia.Necesidad do
             zona: nil,
             prioridad: :media,
             responsable: nil,
-            estado: :pendiente
+            estado: :pendiente,
             asignaciones: []
 
-    # Lo que escribe el usuario (texto) se traduce a átomos usando estas listas
-    # cerradas. Así nunca creamos átomos a partir de entradas arbitrarias.
-    @tipos %{
-      "agua" => :agua,
-      "alimentos" => :alimentos,
-      "medicamentos" => :medicamentos,
-      "primeros_auxilios" => :primeros_auxilios,
-      "refugio" => :refugio,
-      "transporte" => :transporte,
-      "rescate" => :rescate,
-      "otra" => :otra
-    }
+  # Lo que escribe el usuario (texto) se traduce a átomos usando estas listas
+  # cerradas. Así nunca creamos átomos a partir de entradas arbitrarias.
+  @tipos %{
+    "agua" => :agua,
+    "alimentos" => :alimentos,
+    "medicamentos" => :medicamentos,
+    "primeros_auxilios" => :primeros_auxilios,
+    "refugio" => :refugio,
+    "transporte" => :transporte,
+    "rescate" => :rescate,
+    "otra" => :otra
+  }
 
-    @prioridades %{
-      "critica" => :critica,
-      "alta" => :alta,
-      "media" => :media,
-      "baja" => :baja
-    }
+  @prioridades %{
+    "critica" => :critica,
+    "alta" => :alta,
+    "media" => :media,
+    "baja" => :baja
+  }
 
-    # Cuanto menor el peso, más urgente.
-    @peso_prioridad %{critica: 0, alta: 1, media: 2, baja: 3}
+  # Cuanto menor el peso, más urgente.
+  @peso_prioridad %{critica: 0, alta: 1, media: 2, baja: 3}
 
-     # Para cada estado, a cuáles se puede pasar.
-    # (:asignada no aparece como destino: se alcanza solo al completar
-    # las asignaciones, ver asignar/3.)
-    @transiciones %{
-      pendiente: [:cancelada],
-      asignada: [:en_atencion, :cancelada],
-      en_atencion: [:atendida, :cancelada],
-      atendida: [],
-      cancelada: []
-    }
+  # Para cada estado, a cuáles se puede pasar.
+  # (:asignada no aparece como destino: se alcanza solo al completar
+  # las asignaciones, ver asignar/3.)
+  @transiciones %{
+    pendiente: [:cancelada],
+    asignada: [:en_atencion, :cancelada],
+    en_atencion: [:atendida, :cancelada],
+    atendida: [],
+    cancelada: []
+  }
 
-     @doc "Crea una necesidad validando todos los datos. El id lo entrega el servidor."
+  @doc "Crea una necesidad validando todos los datos. El id lo entrega el servidor."
   def nueva(id, tipo, descripcion, cantidad, zona, prioridad, responsable) do
     with :ok <- validar_texto(id, :id_invalido),
          {:ok, tipo} <- convertir(tipo, @tipos, :tipo_invalido),
@@ -89,7 +89,7 @@ defmodule Emergencia.Necesidad do
     end
   end
 
-   def asignar(_necesidad, _codigo, _cantidad), do: {:error, :cantidad_invalida}
+  def asignar(_necesidad, _codigo, _cantidad), do: {:error, :cantidad_invalida}
 
   @doc "Cambia el estado solo si la transición es válida."
   def cambiar_estado(%__MODULE__{estado: actual} = necesidad, nuevo) do
@@ -109,7 +109,7 @@ defmodule Emergencia.Necesidad do
   end
 
   # Funciones privadas
-   defp sumar([], acumulado), do: acumulado
+  defp sumar([], acumulado), do: acumulado
   defp sumar([%{cantidad: c} | resto], acumulado), do: sumar(resto, acumulado + c)
 
   defp actualizar_estado(%__MODULE__{} = n) do
@@ -135,6 +135,4 @@ defmodule Emergencia.Necesidad do
 
   defp validar_cantidad(c) when is_integer(c) and c > 0, do: :ok
   defp validar_cantidad(_c), do: {:error, :cantidad_invalida}
-end
-
 end
