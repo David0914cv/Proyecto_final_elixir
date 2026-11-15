@@ -1,0 +1,1 @@
+%{necesidades: %{"N001" => %Emergencia.Necesidad{id: "N001", tipo: :agua, descripcion: "hola", cantidad: 2, zona: "z01", prioridad: :critica, responsable: "david", estado: :pendiente, asignaciones: []}}, contador: 1}
