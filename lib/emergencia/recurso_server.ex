@@ -80,7 +80,11 @@ defmodule Emergencia.RecursoServer do
   end
 
   @impl true
-  def handle_call({:registrar, codigo, nombre, categoria, cantidad, unidad, ubicacion}, _from, estado) do
+  def handle_call(
+        {:registrar, codigo, nombre, categoria, cantidad, unidad, ubicacion},
+        _from,
+        estado
+      ) do
     with {:ok, recurso} <- Recurso.nuevo(codigo, nombre, categoria, cantidad, unidad, ubicacion),
          :ok <- verificar_codigo_libre(estado, recurso.codigo) do
       {:reply, {:ok, recurso}, guardar_recurso(estado, recurso)}
@@ -220,6 +224,9 @@ defmodule Emergencia.RecursoServer do
     case Persistencia.cargar(ruta) do
       {:ok, %{} = recursos} ->
         recursos
+
+      {:ok, nil} ->
+        %{}
 
       {:error, :enoent} ->
         %{}

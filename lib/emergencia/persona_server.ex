@@ -166,9 +166,9 @@ defmodule Emergencia.PersonaServer do
           }
 
           persona_actualizada = %{
-            persona |
-            estado: nuevo_estado,
-            historial: [cambio | persona.historial]
+            persona
+            | estado: nuevo_estado,
+              historial: [cambio | persona.historial]
           }
 
           personas =
@@ -179,8 +179,8 @@ defmodule Emergencia.PersonaServer do
             )
 
           nuevo_estado_servidor = %{
-            estado |
-            personas: personas
+            estado
+            | personas: personas
           }
 
           guardar_estado(nuevo_estado_servidor, estado)

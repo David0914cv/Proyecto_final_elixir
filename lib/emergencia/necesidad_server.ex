@@ -40,7 +40,10 @@ defmodule Emergencia.NecesidadServer do
 
   @doc "Registra una necesidad. El servidor le asigna el id."
   def registrar(servidor, tipo, cantidad, prioridad, zona, descripcion, responsable) do
-    GenServer.call(servidor, {:registrar, tipo, cantidad, prioridad, zona, descripcion, responsable})
+    GenServer.call(
+      servidor,
+      {:registrar, tipo, cantidad, prioridad, zona, descripcion, responsable}
+    )
   end
 
   @doc "Devuelve {:ok, necesidad} o {:error, :necesidad_no_encontrada}."
@@ -90,7 +93,11 @@ defmodule Emergencia.NecesidadServer do
   end
 
   @impl true
-  def handle_call({:registrar, tipo, cantidad, prioridad, zona, descripcion, responsable}, _from, estado) do
+  def handle_call(
+        {:registrar, tipo, cantidad, prioridad, zona, descripcion, responsable},
+        _from,
+        estado
+      ) do
     id = generar_id(estado.contador + 1)
 
     case Necesidad.nueva(id, tipo, descripcion, cantidad, zona, prioridad, responsable) do
@@ -135,7 +142,12 @@ defmodule Emergencia.NecesidadServer do
     with {:ok, necesidad} <- buscar(estado, id),
          {:ok, actualizada} <- Necesidad.asignar(necesidad, codigo_recurso, cantidad),
          {:ok, _recurso} <-
-           RecursoServer.salida(estado.recurso_server, codigo_recurso, cantidad, "necesidad #{id}") do
+           RecursoServer.salida(
+             estado.recurso_server,
+             codigo_recurso,
+             cantidad,
+             "necesidad #{id}"
+           ) do
       {:reply, {:ok, actualizada}, guardar_necesidad(estado, actualizada)}
     else
       {:error, _motivo} = error -> {:reply, error, estado}

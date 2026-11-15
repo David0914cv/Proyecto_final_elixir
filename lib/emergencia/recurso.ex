@@ -8,7 +8,7 @@ defmodule Emergencia.Recurso do
             ubicacion: nil,
             historial: []
 
-            @doc "Crea un recurso validando todos los datos de entrada."
+  @doc "Crea un recurso validando todos los datos de entrada."
   def nuevo(codigo, nombre, categoria, cantidad, unidad, ubicacion) do
     with :ok <- validar_texto(codigo, :codigo_invalido),
          :ok <- validar_texto(nombre, :nombre_invalido),
@@ -56,8 +56,8 @@ defmodule Emergencia.Recurso do
 
   def salida(_recurso, _cantidad, _motivo), do: {:error, :cantidad_invalida}
 
-  #Funciones privadas
-   defp registrar_movimiento(recurso, tipo, cantidad, motivo) do
+  # Funciones privadas
+  defp registrar_movimiento(recurso, tipo, cantidad, motivo) do
     movimiento = %{tipo: tipo, cantidad: cantidad, motivo: motivo, fecha: DateTime.utc_now()}
     %{recurso | historial: [movimiento | recurso.historial]}
   end

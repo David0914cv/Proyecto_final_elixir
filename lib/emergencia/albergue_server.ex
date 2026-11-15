@@ -86,15 +86,16 @@ defmodule Emergencia.AlbergueServer do
         else
           # Se calcula la ocupación a partir del conjunto de personas.
           albergue = %{
-            albergue |
-            ocupacion: MapSet.size(albergue.personas)
+            albergue
+            | ocupacion: MapSet.size(albergue.personas)
           }
 
-          albergues = Map.put(
-            estado,
-            albergue.codigo,
-            albergue
-          )
+          albergues =
+            Map.put(
+              estado,
+              albergue.codigo,
+              albergue
+            )
 
           guardar_albergues(albergues, estado)
         end
@@ -152,16 +153,17 @@ defmodule Emergencia.AlbergueServer do
             personas = MapSet.put(albergue.personas, documento)
 
             actualizado = %{
-              albergue |
-              personas: personas,
-              ocupacion: MapSet.size(personas)
+              albergue
+              | personas: personas,
+                ocupacion: MapSet.size(personas)
             }
 
-            albergues = Map.put(
-              estado,
-              codigo,
-              actualizado
-            )
+            albergues =
+              Map.put(
+                estado,
+                codigo,
+                actualizado
+              )
 
             guardar_albergues(albergues, estado)
         end
@@ -196,16 +198,17 @@ defmodule Emergencia.AlbergueServer do
             personas = MapSet.delete(albergue.personas, documento)
 
             actualizado = %{
-              albergue |
-              personas: personas,
-              ocupacion: MapSet.size(personas)
+              albergue
+              | personas: personas,
+                ocupacion: MapSet.size(personas)
             }
 
-            albergues = Map.put(
-              estado,
-              codigo,
-              actualizado
-            )
+            albergues =
+              Map.put(
+                estado,
+                codigo,
+                actualizado
+              )
 
             guardar_albergues(albergues, estado)
         end

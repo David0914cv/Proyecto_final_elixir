@@ -143,11 +143,12 @@ defmodule Emergencia.MascotaServer do
       mascota ->
         mascota_actualizada = %{mascota | estado: :cerrada}
 
-        mascotas = Map.put(
-          estado,
-          id,
-          mascota_actualizada
-        )
+        mascotas =
+          Map.put(
+            estado,
+            id,
+            mascota_actualizada
+          )
 
         guardar_mascotas(mascotas, estado)
     end
