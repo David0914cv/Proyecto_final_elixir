@@ -1,5 +1,10 @@
 defmodule Emergencia.Necesidad do
-  @moduledoc "Datos básicos de necesidad. Las validaciones se implementarán después."
+  @moduledoc """
+  Modelo puro de una necesidad puntual de ayuda. Valida los datos, controla
+  las transiciones de estado y registra las asignaciones de recursos.
+  No usa procesos.
+  """
+
   defstruct id: nil,
             tipo: nil,
             descripcion: nil,
@@ -109,6 +114,7 @@ defmodule Emergencia.Necesidad do
   end
 
   # Funciones privadas
+
   defp sumar([], acumulado), do: acumulado
   defp sumar([%{cantidad: c} | resto], acumulado), do: sumar(resto, acumulado + c)
 
